@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Proposals | RP/FYP Portal</title>
+    <style>
+        * { box-sizing: border-box; } body { margin: 0; font: 16px Arial, sans-serif; background: #f5f5fc; color: #25254f; }
+        header { background: #176b63; color: #fff; padding: 18px 5%; display: flex; justify-content: space-between; align-items: center; }
+        header a { color: #fff; margin-left: 18px; } main { max-width: 1000px; margin: 30px auto; padding: 0 18px; }
+        .notice, .proposal, .empty { background: #fff; padding: 20px; border-radius: 9px; margin: 15px 0; }
+        .notice { border-left: 4px solid #176b63; } .success { color: #176b39; } .warning { color: #854d0e; }
+        .proposal h2 { margin-top: 0; } .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+        a.button, button { display: inline-block; border: 0; border-radius: 5px; padding: 10px 14px; background: #176b63; color: #fff; text-decoration: none; cursor: pointer; font-size: 15px; }
+        a.secondary { background: #e9e9f7; color: #176b63; } button.delete { background: #a3283a; }
+        .status { font-weight: bold; } .muted { color: #666; }
+        @media(max-width:600px) { header { display: block; } header nav { margin-top: 12px; } }
+    </style>
+</head>
+<body><%- include('partials/sidebar') %>
+<main>
+    <h1>My Proposals</h1>
+    <% if (message) { %><p class="notice success"><%= message %></p><% } %>
+    <% if (error) { %><p class="notice warning"><%= error %></p><% } %>
+    <% if (option) { %><p class="notice">Your program: <strong><%= option.OptionName %> (<%= option.OptionCode %>)</strong>. Your proposal will be routed to this program's coordinator.</p><% } else { %><p class="notice warning">You can submit without a program. A coordinator will route the proposal during review.</p><% } %>
+    <p><a class="button" href="/proposals/new">Add Proposal</a></p>
+    <% if (!proposals.length) { %>
+        <section class="empty"><h2>No proposals yet</h2><p>Your proposals will appear here after you submit one.</p></section>
+    <% } %>
+    <% proposals.forEach(proposal => { %>
+        <article class="proposal">
+            <h2><a href="/proposals/<%= proposal.ProposalID %>"><%= proposal.ProposalTitle %></a></h2>
+            <p class="status">Status: <%= proposal.ProposalStatus %></p>
+            <p class="muted">Submitted <%= new Date(proposal.created_at).toLocaleString() %></p>
+            <% if (proposal.assignment && proposal.assignment.supervisor) { %><p><strong>Supervisor:</strong> <%= proposal.assignment.supervisor.SupervisorFirstName %> <%= proposal.assignment.supervisor.SupervisorLastName %></p><% } %>
+            <% if (proposal.ProposalFeedback) { %><p><strong>Program feedback:</strong> <%= proposal.ProposalFeedback %></p><% } %>
+            <div class="actions">
+                <a class="button secondary" href="/proposals/<%= proposal.ProposalID %>">View Details</a>
+                <% if (proposal.ProposalStatus === 'Pending') { %>
+                    <a class="button secondary" href="/proposals/<%= proposal.ProposalID %>/edit">Edit</a>
+                    <form action="/proposals/<%= proposal.ProposalID %>/delete" method="post" onsubmit="return confirm('Delete this proposal? This cannot be undone.');">
+                        <button class="delete" type="submit">Delete</button>
+                    </form>
+                <% } %>
+            </div>
+        </article>
+    <% }) %>
+</main>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><%= proposal ? 'Edit' : 'Submit' %> Proposal | RP/FYP Portal</title>
+    <style>
+        * { box-sizing: border-box; } body { margin: 0; font: 16px Arial, sans-serif; background: #f5f5fc; color: #25254f; }
+        header { background: #176b63; color: white; padding: 18px 5%; } header a { color: white; }
+        main { max-width: 800px; margin: 30px auto; padding: 24px; background: white; border-radius: 10px; }
+        label { display: block; font-weight: bold; margin: 18px 0 7px; } input, textarea { width: 100%; padding: 12px; border: 1px solid #bbbcd2; border-radius: 5px; font: inherit; }
+        textarea { min-height: 130px; resize: vertical; } button { margin-top: 20px; padding: 12px 18px; background: #176b63; color: white; border: 0; border-radius: 5px; font-size: 16px; cursor: pointer; }
+        .error, .notice { padding: 14px; border-radius: 6px; margin: 16px 0; } .error { background: #fff0f0; color: #a12334; } .notice { background: #f4f3ff; }
+        .muted { color: #666; }
+        .similar { margin-top: 16px; padding: 16px; background: #f4f3ff; border-radius: 7px; }
+        .similar article { padding: 11px 0; border-top: 1px solid #deddf1; }
+        .similar a { color: #176b63; font-weight: bold; }
+        .review-check { display: flex; align-items: flex-start; gap: 9px; margin-top: 14px; }
+        .review-check input { width: auto; margin-top: 5px; }
+    </style>
+</head>
+<body><%- include('partials/sidebar') %>
+<header><a href="/proposals">â† Back to My Proposals</a> &nbsp; <a href="/dashboard">Dashboard</a> &nbsp; <a href="/profile">My Profile</a></header>
+<main>
+    <h1><%= proposal ? 'Edit Proposal' : 'Submit a Project Proposal' %></h1>
+    <p>Submit your project idea now. Program selection is optional; a proposal without a program still appears in the coordinator review queue. New submissions have a <strong>Pending</strong> status.</p>
+    <% if (error) { %><div class="error"><%= error %></div><% } %>
+    <% const selectedOptionCode = option ? option.OptionCode : (proposal && proposal.OptionCode ? proposal.OptionCode : ''); %>
+        <% if (option) { %><p class="notice">Your program: <strong><%= option.OptionName %></strong></p><% } %>
+        <form action="<%= proposal ? `/proposals/${proposal.ProposalID}/edit` : '/proposals' %>" method="post" id="proposalForm" data-option="<%= selectedOptionCode %>">
+            <% if (!option) { %><label for="program">Program <span class="muted">(optional)</span></label><select id="program" name="OptionCode"><option value="">Choose later</option><% options.forEach(item => { %><option value="<%= item.OptionCode %>" <%= selectedOptionCode === item.OptionCode ? 'selected' : '' %>><%= item.OptionName %></option><% }) %></select><p class="muted">You can submit without a program. A coordinator will route your proposal during review.</p><% } %>
+            <label for="title">Project name</label>
+            <input id="title" name="ProposalTitle" minlength="5" maxlength="180" required value="<%= proposal ? proposal.ProposalTitle : '' %>">
+            <label for="problems">Problems to be solved</label>
+            <textarea id="problems" name="ProposalProblems" maxlength="10000" required><%= proposal ? proposal.ProposalProblems : '' %></textarea>
+            <label for="solutions">Proposed solutions</label>
+            <textarea id="solutions" name="ProposalSolutions" maxlength="10000" required><%= proposal ? proposal.ProposalSolutions : '' %></textarea>
+            <label for="abstract">Project abstract</label>
+            <textarea id="abstract" name="ProposalAbstract" maxlength="10000" required><%= proposal ? proposal.ProposalAbstract : '' %></textarea>
+            <section class="similar" aria-live="polite">
+                <h2>Check for similar completed projects</h2>
+                <p id="similarStatus" class="muted"><%= similarProjects.length ? 'Review these possible matches before continuing.' : 'As you enter your title, matching completed projects will appear here.' %></p>
+                <div id="similarResults">
+                    <% similarProjects.forEach(project => { %><article><a href="/projects/<%= encodeURIComponent(project.ProjectCode) %>" target="_blank" rel="noopener"><%= project.ProjectName %> Â· <%= project.ProjectCode %></a><p><%= project.ProjectAbstract || 'No abstract provided.' %></p></article><% }) %>
+                </div>
+                <label class="review-check"><input id="similarityReviewed" type="checkbox" name="SimilarityReviewed" value="yes"><span>I reviewed the possible matches and will explain how my proposal is different where relevant.</span></label>
+            </section>
+            <p class="muted">These details are used for the project name, problems, solutions, and abstract. Dissertation and source code are uploaded later during project development.</p>
+            <p class="muted">Status after submission: Pending coordinator review.</p>
+            <button type="submit"><%= proposal ? 'Save Changes' : 'Submit Proposal' %></button>
+        </form>
+</main>
+<script>
+    const proposalForm = document.getElementById('proposalForm');
+    const titleInput = document.getElementById('title');
+    const similarStatus = document.getElementById('similarStatus');
+    const similarResults = document.getElementById('similarResults');
+    const reviewed = document.getElementById('similarityReviewed');
+    const programInput = document.getElementById('program');
+    let similarTimer;
+
+    function escapeHTML(value) {
+        const node = document.createElement('span');
+        node.textContent = value || '';
+        return node.innerHTML;
+    }
+
+    async function checkSimilarProjects() {
+        const title = titleInput.value.trim();
+        if (title.length < 4) {
+            similarStatus.textContent = 'Enter at least four characters in the title to check existing projects.';
+            similarResults.innerHTML = '';
+            reviewed.required = false;
+            reviewed.checked = false;
+            return;
+        }
+        similarStatus.textContent = 'Checking the completed-project repositoryâ€¦';
+        try {
+            const params = new URLSearchParams({ q: title, option: proposalForm.dataset.option });
+            const response = await fetch(`/api/projects/similar?${params}`);
+            const projects = await response.json();
+            if (!response.ok) throw new Error(projects.error || 'Could not check similar projects.');
+            similarResults.innerHTML = projects.map(project => `<article><a href="/projects/${encodeURIComponent(project.ProjectCode)}" target="_blank" rel="noopener">${escapeHTML(project.ProjectName)} Â· ${escapeHTML(project.ProjectCode)}</a><p>${escapeHTML(project.ProjectAbstract || 'No abstract provided.')}</p></article>`).join('');
+            similarStatus.textContent = projects.length ? `${projects.length} possible match(es). Review them before submitting.` : 'No close matches found in this programâ€™s completed-project repository.';
+            reviewed.required = projects.length > 0;
+            if (!projects.length) reviewed.checked = false;
+        } catch (error) {
+            similarStatus.textContent = error.message;
+        }
+    }
+
+    titleInput.addEventListener('input', () => {
+        clearTimeout(similarTimer);
+        similarTimer = setTimeout(checkSimilarProjects, 300);
+    });
+    if (programInput) programInput.addEventListener('change', () => {
+        proposalForm.dataset.option = programInput.value;
+        checkSimilarProjects();
+    });
+    if (titleInput.value.trim().length >= 4) checkSimilarProjects();
+</script>
+</body>
+</html>

@@ -1,0 +1,669 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Registration | RP/FYP PORTAL</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f2f7f6;
+            color: #203b39;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 850px;
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 12px 40px rgba(21, 75, 69, 0.12);
+        }
+
+        /* Header */
+
+        .header {
+            background: #176b63;
+            color: white;
+            padding: 35px;
+            text-align: center;
+        }
+
+        .logo {
+            width: 65px;
+            height: 65px;
+            background: white;
+            color: #176b63;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 27px;
+            font-weight: bold;
+            margin: 0 auto 15px;
+        }
+
+        .header h1 {
+            font-size: 34px;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 17px;
+            color: #dedfff;
+        }
+
+        /* Form container */
+
+        .form-container {
+            padding: 40px;
+        }
+
+        .form-title {
+            margin-bottom: 32px;
+        }
+
+        .form-title h2 {
+            font-size: 28px;
+            color: #176b63;
+            margin-bottom: 10px;
+        }
+
+        .form-title p {
+            font-size: 16px;
+            color: #77778d;
+            line-height: 1.5;
+        }
+
+        /* Form layout */
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        label {
+            display: block;
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #33335d;
+        }
+
+        .required {
+            color: #d64257;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid #dedeee;
+            border-radius: 8px;
+            outline: none;
+            font-size: 16px;
+            background: #fff;
+            color: #333;
+            transition: 0.2s;
+        }
+
+        input:focus, select:focus {
+            border-color: #258c7e;
+            box-shadow: 0 0 0 3px rgba(37, 140, 126, 0.14);
+        }
+
+        input::placeholder {
+            color: #aaaabc;
+            font-size: 15px;
+        }
+
+        /* Password */
+
+        .password-wrapper {
+            position: relative;
+        }
+
+        .password-wrapper input {
+            padding-right: 80px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: none;
+            color: #176b63;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .hint {
+            font-size: 13px;
+            color: #85859a;
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+
+        /* Messages */
+
+        .error {
+            background: #fff0f0;
+            color: #b42335;
+            border: 1px solid #ffd1d1;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 15px;
+            margin-bottom: 25px;
+        }
+
+        .success {
+            background: #eaf8ef;
+            color: #18733c;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 15px;
+            margin-bottom: 25px;
+        }
+
+        /* Register button */
+
+        .register-btn {
+            width: 100%;
+            padding: 17px;
+            background: #176b63;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 18px;
+            transition: 0.2s;
+        }
+
+        .register-btn:hover {
+            background: #10574f;
+            transform: translateY(-1px);
+        }
+
+        /* Login link */
+
+        .bottom-text {
+            text-align: center;
+            margin-top: 28px;
+            font-size: 15px;
+            color: #77778d;
+        }
+
+        .bottom-text a {
+            color: #176b63;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .bottom-text a:hover {
+            text-decoration: underline;
+        }
+
+        /* Footer */
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            background: #f7f7ff;
+            color: #88889e;
+            font-size: 13px;
+        }
+
+        /* Mobile responsive */
+
+        @media (max-width: 600px) {
+
+            body {
+                padding: 15px 10px;
+                align-items: flex-start;
+            }
+
+            .header {
+                padding: 28px 15px;
+            }
+
+            .header h1 {
+                font-size: 27px;
+            }
+
+            .header p {
+                font-size: 14px;
+            }
+
+            .form-container {
+                padding: 25px 20px;
+            }
+
+            .form-title h2 {
+                font-size: 24px;
+            }
+
+            .form-title p {
+                font-size: 14px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .form-group {
+                margin-bottom: 12px;
+            }
+
+            input, select {
+                padding: 14px;
+                font-size: 16px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Portal Header -->
+
+    <div class="header">
+
+        <div class="logo">RP</div>
+
+        <h1>RP/FYP PORTAL</h1>
+
+        <p>Project Innovation and Research Management</p>
+
+    </div>
+
+
+    <!-- Registration Form -->
+
+    <div class="form-container">
+
+        <div class="form-title">
+
+            <h2>Student Sign Up</h2>
+
+            <p>Create your student account to access the FYP Portal.</p>
+
+        </div>
+
+
+        <!-- Error message -->
+
+        <% if (typeof error !== 'undefined' && error) { %>
+
+            <div class="error">
+                <%= error %>
+            </div>
+
+        <% } %>
+
+
+        <!-- Success message -->
+
+        <% if (typeof success !== 'undefined' && success) { %>
+
+            <div class="success">
+                <%= success %>
+            </div>
+
+        <% } %>
+
+
+        <form action="/signup" method="POST" id="registerForm">
+
+            <div class="form-grid">
+
+
+                <!-- Registration Number -->
+
+                <div class="form-group">
+
+                    <label>
+                        Registration Number <span class="required">*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        name="StudentRegNumber"
+                        placeholder="e.g. 24RP07281"
+                        value="<%= values.StudentRegNumber || '' %>"
+                        minlength="4"
+                        maxlength="30"
+                        pattern="[A-Za-z0-9/-]{4,30}"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- Program / Option -->
+
+                <div class="form-group">
+                    <label>Program / Option <span class="hint">(optional)</span></label>
+                    <select name="OptionCode">
+                        <option value=""><%= options.length ? 'I will choose a program later' : 'No programs configured yet' %></option>
+                        <% options.forEach(option => { %>
+                            <option value="<%= option.OptionCode %>" <%= values.OptionCode === option.OptionCode ? 'selected' : '' %>><%= option.OptionName %></option>
+                        <% }) %>
+                    </select>
+                    <% if (!options.length) { %><p class="hint">You can still create your account and submit a proposal. A coordinator can route it to the correct program.</p><% } %>
+                </div>
+
+
+                <!-- Gender -->
+
+                <div class="form-group">
+
+                    <label>
+                        Gender <span class="required">*</span>
+                    </label>
+
+                    <select name="StudentGender" required>
+
+                        <option value="">Select gender</option>
+
+                        <option value="Male" <%= values.StudentGender === 'Male' ? 'selected' : '' %>>Male</option>
+
+                        <option value="Female" <%= values.StudentGender === 'Female' ? 'selected' : '' %>>Female</option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- First Name -->
+
+                <div class="form-group">
+
+                    <label>
+                        First Name <span class="required">*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        name="StudentFirstName"
+                        placeholder="Enter first name"
+                        value="<%= values.StudentFirstName || '' %>"
+                        maxlength="100"
+                        pattern="[A-Za-zÃ€-Ã¿ '-]+"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- Last Name -->
+
+                <div class="form-group">
+
+                    <label>
+                        Last Name <span class="required">*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        name="StudentLastName"
+                        placeholder="Enter last name"
+                        value="<%= values.StudentLastName || '' %>"
+                        maxlength="100"
+                        pattern="[A-Za-zÃ€-Ã¿ '-]+"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- Email -->
+
+                <div class="form-group">
+
+                    <label>
+                        Email Address <span class="required">*</span>
+                    </label>
+
+                    <input
+                        type="email"
+                        name="StudentEmail"
+                        placeholder="example@gmail.com"
+                        value="<%= values.StudentEmail || '' %>"
+                        maxlength="100"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- Phone -->
+
+                <div class="form-group">
+
+                    <label>
+                        Phone Number <span class="required">*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        name="StudentPhoneNumber"
+                        placeholder="0781234567"
+                        value="<%= values.StudentPhoneNumber || '' %>"
+                        minlength="10"
+                        maxlength="10"
+                        pattern="[0-9]{10}"
+                        inputmode="numeric"
+                        oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)"
+                        required
+                    >
+
+                    <p class="hint">
+                        Enter exactly 10 digits without characters.
+                    </p>
+
+                </div>
+
+
+                <!-- Password -->
+
+                <div class="form-group">
+
+                    <label>
+                        Password <span class="required">*</span>
+                    </label>
+
+                    <div class="password-wrapper">
+
+                        <input
+                            type="password"
+                            name="StudentPassword"
+                            id="password"
+                            placeholder="Create password"
+                            minlength="8"
+                            maxlength="72"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            onclick="togglePassword('password', this)"
+                        >
+                            Show
+                        </button>
+
+                    </div>
+
+                    <p class="hint">
+                        At least 8 characters, uppercase, lowercase, number and symbol.
+                    </p>
+
+                </div>
+
+
+                <!-- Confirm Password -->
+
+                <div class="form-group">
+
+                    <label>
+                        Confirm Password <span class="required">*</span>
+                    </label>
+
+                    <div class="password-wrapper">
+
+                        <input
+                            type="password"
+                            name="ConfirmPassword"
+                            id="confirmPassword"
+                            placeholder="Confirm password"
+                            minlength="8"
+                            maxlength="72"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            onclick="togglePassword('confirmPassword', this)"
+                        >
+                            Show
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+            </div>
+
+
+            <!-- Submit -->
+
+            <button type="submit" class="register-btn">
+                Sign Up
+            </button>
+
+        </form>
+
+
+        <!-- Login link -->
+
+        <div class="bottom-text">
+
+            Already have an account?
+
+            <a href="/signin">Sign In here</a>
+
+        </div>
+
+    </div>
+
+
+    <!-- Footer -->
+
+    <div class="footer">
+
+        RP/FYP PORTAL &copy; 2026. All rights reserved.
+
+    </div>
+
+</div>
+
+
+<!-- JavaScript Validation -->
+
+<script>
+
+    // Show and hide password
+
+    function togglePassword(id, button) {
+
+        const field = document.getElementById(id);
+
+        if (field.type === 'password') {
+
+            field.type = 'text';
+
+            button.textContent = 'Hide';
+
+        } else {
+
+            field.type = 'password';
+
+            button.textContent = 'Show';
+
+        }
+
+    }
+
+
+    // Confirm passwords and validate password strength
+
+    document.getElementById('registerForm').addEventListener('submit', function(event) {
+
+        const password = document.getElementById('password').value;
+
+        const confirmPassword = document.getElementById('confirmPassword').value;
+
+        const passwordPattern =
+            /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9]).{8,72}$/;
+
+
+        if (password !== confirmPassword) {
+
+            event.preventDefault();
+
+            alert('Passwords do not match!');
+
+            return;
+
+        }
+
+
+        if (!passwordPattern.test(password)) {
+
+            event.preventDefault();
+
+            alert('Password must contain uppercase, lowercase, number and special character.');
+
+            return;
+
+        }
+
+    });
+
+</script>
+
+</body>
+</html>

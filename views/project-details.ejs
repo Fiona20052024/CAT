@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><%= project.ProjectName %> | RP/FYP Portal</title>
+    <style>
+        body { margin: 0; font: 16px Arial, sans-serif; background: #f5f5fc; color: #25254f; }
+        header { background: #176b63; color: white; padding: 18px 5%; }
+        header a { color: white; }
+        main { max-width: 900px; margin: 32px auto; padding: 24px; background: white; border-radius: 10px; }
+        h1 { color: #176b63; } section { margin: 24px 0; } .muted { color: #666; }
+    </style>
+</head>
+<body><% if (student) { %><%- include('partials/sidebar') %><% } %>
+<header><a href="/projects">â† Back to project search</a> &nbsp; <% if (student) { %><a href="/dashboard">Dashboard</a> &nbsp; <a href="/profile">My Profile</a><% } else { %><a href="/signin">Sign In</a> &nbsp; <a href="/signup">Sign Up</a><% } %></header>
+<main>
+    <h1><%= project.ProjectName %></h1>
+    <p class="muted">Project code: <%= project.ProjectCode %> Â· Program: <%= project.OptionCode || 'Not specified' %></p>
+    <p class="muted">Added to repository: <%= project.created_at ? new Date(project.created_at).toLocaleDateString() : 'Date unavailable' %></p>
+    <section><h2>Abstract</h2><p><%= project.ProjectAbstract || 'No abstract provided.' %></p></section>
+    <section><h2>Problem addressed</h2><p><%= project.ProjectProblems || 'Not provided.' %></p></section>
+    <section><h2>Proposed solution</h2><p><%= project.ProjectSolutions || 'Not provided.' %></p></section>
+    <section><h2>Project files</h2>
+        <p>Dissertation: <%= project.ProjectDissertation ? 'Available' : 'Not available' %></p>
+        <p>Source code: <%= project.ProjectSourceCodes ? 'Available' : 'Not available' %></p>
+    </section>
+</main>
+</body>
+</html>

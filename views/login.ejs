@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sign in | RP/FYP Portal</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#f4f5fb;color:#202344;font:16px/1.5 Arial,sans-serif}
+    .card{width:min(100%,480px);padding:34px;background:#fff;border:1px solid #e4e6f0;border-radius:18px;box-shadow:0 18px 55px #25277712}
+    .brand{color:#176b63;font-weight:800;letter-spacing:.04em}.mark{display:inline-grid;place-items:center;width:38px;height:38px;margin-right:9px;border-radius:11px;background:#176b63;color:white}
+    h1{margin:22px 0 4px;font-size:32px;color:#202344}.muted{margin:0;color:#686b82}.tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:5px;margin:24px 0;background:#f1f1f8;border-radius:10px}
+    .tabs button{padding:11px;border:0;border-radius:7px;background:transparent;color:#555970;font:inherit;font-weight:700;cursor:pointer}.tabs button[aria-selected="true"]{background:white;color:#176b63;box-shadow:0 1px 5px #20234418}
+    label{display:block;margin:18px 0 7px;font-weight:700}input{width:100%;padding:13px;border:1px solid #cdd0df;border-radius:8px;font:inherit}input:focus{outline:3px solid #176b6320;border-color:#5556a8}
+    .submit{width:100%;margin-top:23px;padding:13px;border:0;border-radius:8px;background:#176b63;color:white;font:inherit;font-weight:700;cursor:pointer}.error{padding:12px;margin:16px 0;background:#fff0f0;color:#a32636;border-radius:8px}
+    .links{display:flex;justify-content:space-between;gap:12px;margin-top:20px;flex-wrap:wrap}.links a{color:#176b63;font-weight:700}.hint{margin-top:18px;color:#777a8d;font-size:13px}
+  </style>
+</head>
+<body>
+<main class="card">
+  <a class="brand" href="/" style="text-decoration:none"><span class="mark">RP</span>RP/FYP PORTAL</a>
+  <h1>Sign in</h1><p class="muted">Use one secure sign-in page. Your account opens the correct workspace.</p>
+  <div class="tabs" role="tablist" aria-label="Account type">
+    <button id="studentTab" type="button" role="tab" aria-controls="studentForm">Student</button>
+    <button id="staffTab" type="button" role="tab" aria-controls="staffForm">Staff</button>
+  </div>
+  <% if (typeof error !== 'undefined' && error) { %><p class="error" role="alert"><%= error %></p><% } %>
+  <form id="studentForm" action="/signin" method="post">
+    <label for="reg">Registration number</label><input id="reg" name="StudentRegNumber" autocomplete="username" maxlength="30" required>
+    <label for="studentPassword">Password</label><input id="studentPassword" name="StudentPassword" type="password" autocomplete="current-password" required>
+    <button class="submit" type="submit">Sign in as student</button>
+  </form>
+  <form id="staffForm" action="/staff/signin" method="post" hidden>
+    <label for="email">Staff email</label><input id="email" name="StaffEmail" type="email" autocomplete="username" required disabled>
+    <label for="staffPassword">Password</label><input id="staffPassword" name="StaffPassword" type="password" autocomplete="current-password" required disabled>
+    <button class="submit" type="submit">Sign in as staff</button>
+  </form>
+  <div class="links"><a href="/">Back to home</a><a href="/signup">Create student account</a></div>
+  <p class="hint">Staff access is created by the administrator. Coordinators and supervisors use their staff email.</p>
+</main>
+<script>
+  const initialType = <%- JSON.stringify(typeof type !== 'undefined' && type === 'staff' ? 'staff' : 'student') %>;
+  const tabs = { student: document.getElementById('studentTab'), staff: document.getElementById('staffTab') };
+  const forms = { student: document.getElementById('studentForm'), staff: document.getElementById('staffForm') };
+  function showForm(type) {
+    Object.keys(forms).forEach(key => {
+      const active = key === type;
+      tabs[key].setAttribute('aria-selected', String(active));
+      forms[key].hidden = !active;
+      forms[key].querySelectorAll('input').forEach(input => input.disabled = !active);
+    });
+    history.replaceState(null, '', type === 'staff' ? '/login?type=staff' : '/login');
+  }
+  tabs.student.addEventListener('click', () => showForm('student'));
+  tabs.staff.addEventListener('click', () => showForm('staff'));
+  showForm(initialType);
+</script>
+</body></html>

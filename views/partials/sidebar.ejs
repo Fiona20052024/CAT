@@ -1,0 +1,34 @@
+<style>
+  body{padding-left:250px!important}
+  .portal-sidebar{position:fixed;z-index:20;inset:0 auto 0 0;width:250px;padding:23px 15px 16px;background:#fff;border-right:1px solid #e3e5ef;display:flex;flex-direction:column;color:#252747;font:14px/1.45 Arial,sans-serif}
+  .portal-brand{display:flex;align-items:center;gap:10px;padding:0 8px 25px;color:#176b63;text-decoration:none;font-size:17px;font-weight:800}
+  .portal-mark{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:#176b63;color:white}
+  .portal-caption{padding:0 11px 8px;color:#9296aa;font-size:10px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+  .portal-links{display:grid;gap:4px}.portal-links a{display:flex;align-items:center;min-height:42px;padding:9px 11px;border-radius:8px;color:#555a72;text-decoration:none;font-weight:600}
+  .portal-links a:hover,.portal-links a.active{background:#e7f5f2;color:#176b63}.portal-links a.active{box-shadow:inset 3px 0 #176b63}
+  .portal-account{margin-top:auto;padding:14px 8px 2px;border-top:1px solid #e8e9f0}.portal-account strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}.portal-account small{color:#777c91}
+  .portal-signout{width:100%;margin-top:12px;padding:10px 11px;border:0;border-radius:8px;background:transparent;color:#62677d;text-align:left;font:600 14px Arial,sans-serif;cursor:pointer}.portal-signout:hover{background:#f5f5fa;color:#176b63}
+  @media(max-width:760px){body{padding-left:0!important}.portal-sidebar{position:static;width:auto;padding:12px 14px;border-right:0;border-bottom:1px solid #e3e5ef}.portal-brand{padding:0 4px 10px}.portal-caption,.portal-account{display:none}.portal-links{display:flex;gap:5px;overflow-x:auto}.portal-links a{flex:0 0 auto;min-height:38px;padding:8px}.portal-signout{width:auto;align-self:flex-start;margin-top:5px;padding:8px}}
+</style>
+<% if (portalRole === 'student') { %><style>body header{display:none!important}body{background:#f6f7fb;color:#252544}main{scroll-margin-top:20px}</style><% } else if (['/dashboard', '/admin', '/coordinator', '/supervisor'].includes(currentPath)) { %><style>body header{display:none!important}</style><% } %>
+<% const links = portalRole === 'student' ? [
+  ['Dashboard','/dashboard'],['My proposals','/proposals'],['Supervisor','/my-supervisor'],['Messages','/messages'],['Documents','/documents'],['Profile','/profile']
+] : portalRole === 'coordinator' ? [
+  ['Dashboard','/coordinator'],['Proposal review','/coordinator/proposals']
+] : portalRole === 'supervisor' ? [
+  ['Assigned projects','/supervisor'],['Messages','/supervisor/messages']
+] : [
+  ['Dashboard','/admin'],['Proposals','/admin/proposals'],['Student accounts','/admin/students'],['Staff accounts','/admin/users']
+]; %>
+<aside class="portal-sidebar" aria-label="Workspace navigation">
+  <a class="portal-brand" href="/"><span class="portal-mark">RP</span><span>RP/FYP PORTAL</span></a>
+  <div class="portal-caption"><%= portalRole === 'student' ? 'Student workspace' : `${portalRole} workspace` %></div>
+  <nav class="portal-links">
+    <% links.forEach(([label, href]) => { const active = href === currentPath || (href !== '/dashboard' && href !== '/admin' && href !== '/coordinator' && href !== '/supervisor' && currentPath.startsWith(`${href}/`)) || (href === '/dashboard' && currentPath === '/dashboard') || (href === '/admin' && currentPath === '/admin') || (href === '/coordinator' && currentPath === '/coordinator') || (href === '/supervisor' && currentPath === '/supervisor'); %>
+      <a href="<%= href %>" class="<%= active ? 'active' : '' %>" <%= active ? 'aria-current="page"' : '' %>><%= label %></a>
+    <% }) %>
+  </nav>
+  <div class="portal-account"><strong><%= portalRole === 'student' ? `${portalUser.StudentFirstName} ${portalUser.StudentLastName}` : `${portalUser.StaffFirstName} ${portalUser.StaffLastName}` %></strong><small><%= portalRole %></small>
+    <form action="<%= portalRole === 'student' ? '/logout' : '/staff/signout' %>" method="post"><button class="portal-signout" type="submit">Sign out</button></form>
+  </div>
+</aside>

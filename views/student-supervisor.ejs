@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Supervisor | RP/FYP Portal</title>
+    <style>
+        *{box-sizing:border-box}body{margin:0;background:#f6f6fb;color:#252544;font:16px/1.6 Arial,sans-serif}
+        header{padding:17px max(22px,calc((100% - 850px)/2));background:white;border-bottom:1px solid #e7e7f0}
+        header a{color:#176b63;text-decoration:none;font-weight:bold}main{max-width:850px;margin:30px auto;padding:25px;background:white;border:1px solid #e7e7f0;border-radius:10px}
+        h1,h2{color:#124f49}.box{padding:16px;background:#f2f1ff;border-radius:7px;margin:14px 0}.muted{color:#68687e}
+    </style>
+</head>
+<body><%- include('partials/sidebar') %>
+<header><a href="/dashboard">â† Student dashboard</a> &nbsp; <a href="/messages">Messages</a> &nbsp; <a href="/documents">My Documents</a></header>
+<main>
+    <h1>My Supervisor</h1>
+    <% if (!workflowReady) { %>
+        <p class="box">Supervisor assignment setup is not available yet. Apply the project assignment migration and check back.</p>
+    <% } else if (!assignment) { %>
+        <p class="box">No supervisor has been assigned yet. Your program assigns one after your proposal is approved.</p>
+    <% } else { %>
+        <section class="box">
+            <h2><%= assignment.supervisor.SupervisorFirstName %> <%= assignment.supervisor.SupervisorLastName %></h2>
+            <p>Email: <a href="mailto:<%= assignment.supervisor.SupervisorEmail %>"><%= assignment.supervisor.SupervisorEmail %></a></p>
+            <p>Project: <strong><%= assignment.proposal.ProposalTitle %></strong></p>
+            <p>Assignment status: <%= assignment.AssignmentStatus %></p>
+        </section>
+        <h2>Progress history</h2>
+        <% if (!progress.length) { %><p class="muted">No progress updates have been recorded yet.</p><% } %>
+        <% progress.forEach(item => { %>
+            <section class="box"><strong><%= item.ProgressStage %></strong><p><%= item.ProgressNote %></p><small><%= new Date(item.created_at).toLocaleString() %></small></section>
+        <% }) %>
+    <% } %>
+</main>
+</body>
+</html>

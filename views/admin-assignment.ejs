@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Assign Supervisor | RP/FYP Portal</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#f6f6fb;color:#252544;font:16px/1.55 Arial,sans-serif}
+    header{padding:15px max(22px,calc((100% - 1000px)/2));background:#fff;border-bottom:1px solid #e7e7f0;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+    header a{color:#176b63;text-decoration:none;font-weight:bold}header nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+    main{max-width:850px;margin:30px auto;padding:25px;background:#fff;border:1px solid #e7e7f0;border-radius:10px}
+    h1,h2{color:#124f49}.meta{padding:14px;background:#f2f1ff;border-radius:7px}label{display:block;margin:18px 0 7px;font-weight:bold}
+    select{width:100%;padding:12px;border:1px solid #c9c9dc;border-radius:6px;font:inherit}button,.button{display:inline-block;padding:11px 15px;background:#176b63;color:#fff;border:0;border-radius:6px;font-weight:bold;text-decoration:none;cursor:pointer}
+    .notice{padding:13px;background:#fff8e8;border-radius:6px}.muted{color:#68687e}
+  </style>
+</head>
+<body><% if (basePath === '/admin') { %><%- include('partials/sidebar') %><% } else { %><%- include('partials/sidebar') %><% } %>
+  <header>
+    <a href="<%= basePath %>/proposals/<%= proposal.ProposalID %>">Back to proposal review</a>
+    <nav><a href="<%= basePath %>/proposals">Proposals</a><a href="<%= basePath %>">Dashboard</a><form action="/staff/signout" method="post"><button type="submit">Sign out</button></form></nav>
+  </header>
+  <main>
+    <h1>Assign a supervisor</h1>
+    <p class="meta"><strong><%= proposal.ProposalTitle %></strong><br>Student: <%= proposal.StudentRegNumber %> Â· Program: <%= proposal.OptionCode %> Â· Status: <%= proposal.ProposalStatus %></p>
+    <% if (assignment) { %><p class="notice">Currently assigned to <strong><%= assignment.supervisor ? `${assignment.supervisor.SupervisorFirstName} ${assignment.supervisor.SupervisorLastName}` : assignment.SupervisorEmail %></strong>. Select another supervisor to reassign.</p><% } %>
+    <% if (!supervisors.length) { %>
+      <p class="notice">No active supervisor accounts are available for this program. Ask the administrator to create one under Programs &amp; Staff.</p>
+    <% } else { %>
+      <form action="<%= basePath %>/proposals/<%= proposal.ProposalID %>/assign" method="post">
+        <label for="supervisor">Available supervisors</label>
+        <select id="supervisor" name="SupervisorEmail" required><option value="">Select an active supervisor</option><% supervisors.forEach(supervisor => { %><option value="<%= supervisor.StaffEmail %>" <%= assignment && assignment.SupervisorEmail === supervisor.StaffEmail ? 'selected' : '' %>><%= supervisor.StaffFirstName %> <%= supervisor.StaffLastName %> Â· <%= supervisor.StaffEmail %></option><% }) %></select>
+        <button type="submit">Save supervisor assignment</button>
+      </form>
+    <% } %>
+  </main>
+</body>
+</html>

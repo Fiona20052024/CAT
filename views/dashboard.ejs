@@ -1,0 +1,105 @@
+<%
+    // Keep the dashboard renderable if an older route only passes the student session.
+    const assignedOption = typeof option !== 'undefined' ? option : null;
+    const dashboardStats = typeof stats !== 'undefined' ? stats : {};
+    const proposalTableAvailable = typeof proposalTableReady === 'undefined' ? true : proposalTableReady;
+    const assignmentWorkflowAvailable = typeof workflowReady === 'undefined' ? false : workflowReady;
+    const currentAssignment = typeof assignment !== 'undefined' ? assignment : null;
+    const recentProgress = typeof latestProgress !== 'undefined' ? latestProgress : null;
+%>
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Student Dashboard | RP/FYP Portal</title>
+    <style>
+        :root { --blue: #176b63; --blue-dark: #124f49; --lavender: #e7f5f2; --ink: #24243e; --muted: #6c6c80; }
+        * { box-sizing: border-box; } body { margin: 0; background: #f6f6fb; color: var(--ink); font: 15px/1.55 Arial, sans-serif; }
+        a { color: inherit; } .layout { min-height: 100vh; }
+        .topbar { display: none; }
+        .topbar-inner { max-width: 1240px; margin: auto; padding: 15px 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+        .brand { display: flex; align-items: center; gap: 11px; color: var(--blue); font-weight: 800; text-decoration: none; }
+        .brand-mark { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 11px; color: white; background: var(--blue); }
+        .top-links { display: flex; align-items: center; gap: 20px; }
+        .top-links a { color: #4b4b65; font-weight: 600; text-decoration: none; }
+        .top-links a:hover { color: var(--blue); }
+        .signout { padding: 9px 14px; border: 1px solid #d5d5e6; border-radius: 6px; background: white; color: var(--blue); font-weight: 700; cursor: pointer; }
+        main { width: 100%; max-width: none; margin: 0; padding: 34px clamp(22px, 3vw, 54px) 54px; }
+        .welcome { display: flex; justify-content: space-between; align-items: end; gap: 22px; margin-bottom: 26px; }
+        .eyebrow { color: var(--blue); text-transform: uppercase; letter-spacing: .1em; font-size: 12px; font-weight: 800; }
+        h1 { color: var(--blue-dark); margin: 6px 0 4px; font-size: clamp(29px, 4vw, 38px); letter-spacing: -.03em; }
+        .welcome p { margin: 0; color: var(--muted); }
+        .program-chip { padding: 10px 14px; border: 1px solid #deddf4; border-radius: 8px; background: #fff; color: var(--blue); font-weight: 700; white-space: nowrap; }
+        .notice { padding: 14px 17px; margin: 0 0 22px; border: 1px solid #e2e0f5; border-left: 4px solid #7775c5; border-radius: 7px; background: #fff; color: #50506a; }
+        .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin: 22px 0 32px; }
+        .stat { padding: 19px; border: 1px solid #e7e7f0; border-radius: 10px; background: white; }
+        .stat-label { display: block; color: var(--muted); font-size: 14px; }
+        .stat-value { display: block; margin-top: 5px; color: var(--blue-dark); font-size: 30px; line-height: 1.2; font-weight: 800; }
+        .section-title { margin: 0 0 14px; color: var(--blue-dark); font-size: 21px; }
+        .actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+        .primary-action { display: inline-block; margin: 0 0 16px; padding: 12px 18px; border-radius: 7px; background: var(--blue); color: white; font-weight: 700; text-decoration: none; }
+        .action-card { display: flex; gap: 16px; padding: 21px; border: 1px solid #e6e6ef; border-radius: 10px; background: white; text-decoration: none; transition: border-color .15s, transform .15s; }
+        .action-card:hover { border-color: #aaa9d7; transform: translateY(-2px); }
+        .action-icon { flex: 0 0 44px; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; background: var(--lavender); color: var(--blue); font-size: 20px; font-weight: 800; }
+        .action-card h3 { margin: 0 0 5px; color: var(--blue-dark); font-size: 17px; }
+        .action-card p { margin: 0; color: var(--muted); }
+        .action-link { display: inline-block; margin-top: 10px; color: var(--blue); font-weight: 700; }
+        .status-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 0 0 30px; }
+        .status-card { padding: 18px; border: 1px solid #e7e7f0; border-radius: 10px; background: white; }
+        .status-card h3 { margin: 0 0 6px; color: var(--blue-dark); }
+        .status-card p { margin: 5px 0; color: var(--muted); }
+        footer { max-width: none; margin: 0; padding: 0 clamp(22px, 3vw, 54px) 24px; color: #858599; font-size: 13px; }
+        @media(max-width: 850px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+        @media(max-width: 650px) { .welcome { align-items: flex-start; flex-direction: column; } .actions { grid-template-columns: 1fr; } }
+        @media(max-width: 650px) { .status-grid { grid-template-columns: 1fr; } }
+        @media(max-width: 420px) { .stats { gap: 9px; } .stat { padding: 14px; } .stat-value { font-size: 25px; } .brand-name { display: none; } }
+    </style>
+</head>
+<body><%- include('partials/sidebar') %>
+<div class="layout">
+    <main>
+        <section class="welcome">
+            <div><span class="eyebrow">Student workspace</span><h1>Welcome, <%= student.StudentFirstName %> <%= student.StudentLastName %></h1><p>Here is a clear overview of your project activity.</p></div>
+            <% if (assignedOption) { %><div class="program-chip"><%= assignedOption.OptionName %></div><% } %>
+        </section>
+        <% if (!assignedOption) { %><p class="notice">No program is linked to your account yet. You can submit a proposal now; a coordinator can route it to the right program.</p><% } %>
+        <% if (!proposalTableAvailable) { %><p class="notice">Proposal storage is not set up yet. Run the provided <code>create-project-proposals.sql</code> once in phpMyAdmin to enable proposal totals and submission.</p><% } %>
+        <section aria-label="Project statistics">
+            <div class="stats">
+                <article class="stat"><span class="stat-label">My proposals</span><strong class="stat-value"><%= dashboardStats.totalProposals ?? 'â€”' %></strong></article>
+                <article class="stat"><span class="stat-label">Awaiting review</span><strong class="stat-value"><%= dashboardStats.awaitingReview ?? 'â€”' %></strong></article>
+                <article class="stat"><span class="stat-label">Approved proposals</span><strong class="stat-value"><%= dashboardStats.approvedProposals ?? 'â€”' %></strong></article>
+                <article class="stat"><span class="stat-label">Completed projects in repository</span><strong class="stat-value"><%= dashboardStats.repositoryProjects ?? 'â€”' %></strong></article>
+            </div>
+        </section>
+        <% if (!assignmentWorkflowAvailable) { %><p class="notice">Supervisor, message, and progress data are unavailable until the project workflow tables are installed.</p><% } else { %>
+        <section class="status-grid" aria-label="Supervisor and recent project activity">
+            <article class="status-card"><h3>Assigned supervisor</h3>
+                <% if (currentAssignment && currentAssignment.supervisor) { %>
+                    <p><strong><%= currentAssignment.supervisor.SupervisorFirstName %> <%= currentAssignment.supervisor.SupervisorLastName %></strong></p>
+                    <p><%= currentAssignment.proposal.ProposalTitle %></p><p><%= dashboardStats.unreadMessages || 0 %> unread message(s)</p>
+                <% } else { %><p>No supervisor assignment yet.</p><% } %>
+                <a href="/my-supervisor">View assignment &rarr;</a>
+            </article>
+            <article class="status-card"><h3>Recent project activity</h3>
+                <% if (recentProgress) { %><p><strong><%= recentProgress.ProgressStage %></strong></p><p><%= recentProgress.ProgressNote %></p><p><%= new Date(recentProgress.created_at).toLocaleString() %></p>
+                <% } else { %><p>No progress updates yet.</p><% } %>
+            </article>
+        </section><% } %>
+        <section aria-labelledby="actions-title">
+            <h2 class="section-title" id="actions-title">Continue your work</h2>
+            <a class="primary-action" href="/proposals/new">Create a project proposal</a>
+            <div class="actions">
+                <a class="action-card" href="/proposals"><span class="action-icon" aria-hidden="true">01</span><span><h3>My proposals</h3><p>Submit a proposal and manage it while it is not approved.</p><span class="action-link">View proposals &rarr;</span></span></a>
+                <a class="action-card" href="/profile"><span class="action-icon" aria-hidden="true">02</span><span><h3>My profile</h3><p>Review or update your name, contact details, and program information.</p><span class="action-link">View profile &rarr;</span></span></a>
+                <a class="action-card" href="/my-supervisor"><span class="action-icon" aria-hidden="true">03</span><span><h3>My supervisor</h3><p>See your supervisor and approved project assignment when one is available.</p><span class="action-link">View assignment &rarr;</span></span></a>
+                <a class="action-card" href="/messages"><span class="action-icon" aria-hidden="true">04</span><span><h3>Messages</h3><p>Communicate privately with your assigned supervisor.</p><span class="action-link">Open messages &rarr;</span></span></a>
+                <a class="action-card" href="/documents"><span class="action-icon" aria-hidden="true">05</span><span><h3>My documents</h3><p>Upload and access your dissertation and source-code files.</p><span class="action-link">Manage documents &rarr;</span></span></a>
+            </div>
+        </section>
+    </main>
+    <footer>RP/FYP Portal &middot; Rwanda Polytechnic, Musanze College</footer>
+</div>
+</body>
+</html>

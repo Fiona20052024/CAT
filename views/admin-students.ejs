@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Student Accounts | RP/FYP Portal</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6fb;color:#252747;font:15px/1.55 Arial,sans-serif}main{max-width:none;margin:0;padding:32px clamp(22px,3vw,52px)}h1,h2{color:#20245d}.muted{color:#6b7085}.panel,.student{background:white;border:1px solid #e4e6ef;border-radius:12px;padding:20px;margin:15px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}label{display:block;margin:0 0 6px;font-weight:700}input,select{width:100%;padding:11px;border:1px solid #cdd0df;border-radius:7px;font:inherit}button{padding:10px 14px;border:0;border-radius:7px;background:#176b63;color:#fff;font:inherit;font-weight:700;cursor:pointer}button.danger{background:#a32636}.student{display:grid;grid-template-columns:minmax(180px,1fr) auto;align-items:center;gap:12px}.identity strong{font-size:17px}.details{grid-column:1/-1;border-top:1px solid #ececf2;padding-top:12px}.details summary{color:#176b63;font-weight:700;cursor:pointer}.actions{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}.feedback{padding:12px;background:#fff0f0;color:#a32636;border-radius:8px}.success{padding:12px;background:#effaf2;color:#27643f;border-radius:8px}.hint{font-size:13px;color:#73788e}@media(max-width:900px){.fields{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.fields,.grid{grid-template-columns:1fr}.student{grid-template-columns:1fr}main{padding:22px 16px}}
+</style></head><body><%- include('partials/sidebar') %>
+<main>
+  <h1>Student accounts</h1><p class="muted">Create, update, and manage student accounts. Accounts with project history are protected from deletion.</p>
+  <% if (message) { %><p class="success"><%= message %></p><% } %><% if (error) { %><p class="feedback"><%= error %></p><% } %>
+  <section class="panel"><h2>Create student account</h2><form action="/admin/students" method="post"><div class="fields">
+    <div><label for="newReg">Registration number</label><input id="newReg" name="StudentRegNumber" maxlength="30" required></div>
+    <div><label for="newFirst">First name</label><input id="newFirst" name="StudentFirstName" maxlength="100" required></div>
+    <div><label for="newLast">Last name</label><input id="newLast" name="StudentLastName" maxlength="100" required></div>
+    <div><label for="newGender">Gender</label><select id="newGender" name="StudentGender" required><option value="">Select</option><option>Female</option><option>Male</option></select></div>
+    <div><label for="newEmail">Email</label><input id="newEmail" name="StudentEmail" type="email" maxlength="100" required></div>
+    <div><label for="newPhone">Phone</label><input id="newPhone" name="StudentPhoneNumber" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="20" required></div>
+    <div><label for="newPassword">Initial password</label><input id="newPassword" name="StudentPassword" type="password" minlength="8" required></div>
+    <div><label for="newProgram">Program (optional)</label><select id="newProgram" name="OptionCode"><option value="">Choose later</option><% options.forEach(option => { %><option value="<%= option.OptionCode %>"><%= option.OptionName %></option><% }) %></select></div>
+  </div><p class="hint">Use a password with uppercase and lowercase letters, a number, and a symbol. Students may also change it from their profile if that feature is enabled.</p><button type="submit">Create student</button></form></section>
+  <h2>All students <span class="muted">(<%= students.length %>)</span></h2>
+  <% if (!students.length) { %><section class="panel">No student accounts yet.</section><% } %>
+  <% students.forEach(student => { %><article class="student">
+    <div class="identity"><strong><%= student.StudentFirstName %> <%= student.StudentLastName %></strong><br><span class="muted"><%= student.StudentRegNumber %> Â· <%= student.StudentEmail %></span><br><span class="muted"><%= student.StudentPhoneNumber %> Â· Program: <%= student.OptionName || student.OptionCode || 'Not assigned' %></span></div>
+    <span><%= student.StudentGender %></span>
+    <details class="details"><summary>Edit student</summary><form action="/admin/students/<%= encodeURIComponent(student.StudentRegNumber) %>/edit" method="post"><div class="fields" style="margin-top:13px">
+      <div><label>First name</label><input name="StudentFirstName" value="<%= student.StudentFirstName %>" required></div>
+      <div><label>Last name</label><input name="StudentLastName" value="<%= student.StudentLastName %>" required></div>
+      <div><label>Gender</label><select name="StudentGender" required><option value="Female" <%= student.StudentGender === 'Female' ? 'selected' : '' %>>Female</option><option value="Male" <%= student.StudentGender === 'Male' ? 'selected' : '' %>>Male</option></select></div>
+      <div><label>Email</label><input name="StudentEmail" type="email" value="<%= student.StudentEmail %>" required></div>
+      <div><label>Phone</label><input name="StudentPhoneNumber" value="<%= student.StudentPhoneNumber %>" pattern="[0-9]{10}" required></div>
+      <div><label>Change password (optional)</label><input name="StudentPassword" type="password" minlength="8" autocomplete="new-password"></div>
+      <div><label>Program</label><select name="OptionCode"><option value="">Unassigned</option><% options.forEach(option => { %><option value="<%= option.OptionCode %>" <%= student.OptionCode === option.OptionCode ? 'selected' : '' %>><%= option.OptionName %></option><% }) %></select></div>
+    </div><div class="actions"><button type="submit">Save changes</button></div></form>
+    <form class="actions" action="/admin/students/<%= encodeURIComponent(student.StudentRegNumber) %>/delete" method="post" onsubmit="return confirm('Delete this student account? Accounts with proposals or assignments cannot be deleted.');"><button class="danger" type="submit">Delete student</button></form>
+    </details>
+  </article><% }) %>
+</main></body></html>

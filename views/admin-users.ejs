@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Staff Accounts | RP/FYP Portal</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6fb;color:#252747;font:15px/1.55 Arial,sans-serif}main{max-width:none;margin:0;padding:32px clamp(22px,3vw,52px)}h1,h2{color:#20245d}.muted{color:#6b7085}.panel,.row{background:#fff;border:1px solid #e4e6ef;border-radius:12px;padding:20px;margin:15px 0}.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}label{display:block;margin:0 0 6px;font-weight:700}input,select{width:100%;padding:11px;border:1px solid #cdd0df;border-radius:7px;font:inherit}button{padding:10px 14px;border:0;border-radius:7px;background:#176b63;color:white;font:inherit;font-weight:700;cursor:pointer}button.danger{background:#a32636}.row-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}.row-head p{margin:5px 0;color:#6b7085}.pill{padding:5px 9px;border-radius:20px;background:#effaf2;color:#27643f;font-size:12px;font-weight:700}.pill.inactive{background:#fff5e5;color:#854d0e}.details{margin-top:13px;padding-top:12px;border-top:1px solid #ececf2}.details summary{color:#176b63;font-weight:700;cursor:pointer}.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}.error{padding:12px;background:#fff0f0;color:#a32636;border-radius:8px}.success{padding:12px;background:#effaf2;color:#27643f;border-radius:8px}.hint{font-size:13px;color:#73788e}@media(max-width:850px){.fields{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:580px){.fields{grid-template-columns:1fr}.row-head{display:block}main{padding:22px 16px}}
+</style></head><body><%- include('partials/sidebar') %>
+<main>
+  <h1>Coordinator and supervisor accounts</h1><p class="muted">Create and manage staff access. Each coordinator and supervisor must be linked to a program.</p>
+  <% if (message) { %><p class="success"><%= message %></p><% } %><% if (error) { %><p class="error"><%= error %></p><% } %>
+  <section class="panel"><h2>Create staff account</h2><form action="/admin/users" method="post"><div class="fields">
+    <div><label for="email">Email</label><input id="email" name="UserEmail" type="email" maxlength="100" required></div>
+    <div><label for="role">Role</label><select id="role" name="Role" required><option value="supervisor">Supervisor</option><option value="coordinator">Coordinator</option></select></div>
+    <div><label for="first">First name</label><input id="first" name="FirstName" maxlength="100" required></div>
+    <div><label for="last">Last name</label><input id="last" name="LastName" maxlength="100" required></div>
+    <div><label for="phone">Phone (optional)</label><input id="phone" name="PhoneNumber" inputmode="numeric" pattern="[0-9]{10}" maxlength="10"></div>
+    <div><label for="program">Program</label><select id="program" name="OptionCode" required><option value="">Choose a program</option><% options.forEach(option => { %><option value="<%= option.OptionCode %>"><%= option.OptionName %></option><% }) %></select></div>
+    <div><label for="password">Temporary password</label><input id="password" name="Password" type="password" minlength="12" required></div>
+  </div><p class="hint">Use at least 12 characters with uppercase and lowercase letters, a number, and a symbol.</p><button type="submit">Create account</button></form></section>
+  <h2>All staff accounts <span class="muted">(<%= users.length %>)</span></h2>
+  <% if (!users.length) { %><section class="panel">No staff accounts have been created.</section><% } %>
+  <% users.forEach(user => { const assignedOption = options.find(option => option.OptionCode === user.OptionCode); %>
+    <article class="row"><div class="row-head"><div><strong><%= user.FirstName %> <%= user.LastName %></strong><p><%= user.UserEmail %> Â· <%= user.Role %> Â· <%= assignedOption ? assignedOption.OptionName : (user.OptionCode || 'All programs') %></p></div><span class="pill <%= user.IsActive ? '' : 'inactive' %>"><%= user.IsActive ? 'Active' : 'Inactive' %></span></div>
+    <% if (user.Role !== 'admin') { %>
+      <details class="details"><summary>Edit account</summary><form action="/admin/users/<%= encodeURIComponent(user.UserEmail) %>/edit" method="post"><div class="fields" style="margin-top:13px">
+        <div><label>First name</label><input name="FirstName" value="<%= user.FirstName %>" required></div>
+        <div><label>Last name</label><input name="LastName" value="<%= user.LastName %>" required></div>
+        <div><label>Phone</label><input name="PhoneNumber" value="<%= user.PhoneNumber || '' %>" pattern="[0-9]{10}"></div>
+        <div><label>Role</label><select name="Role"><option value="coordinator" <%= user.Role === 'coordinator' ? 'selected' : '' %>>Coordinator</option><option value="supervisor" <%= user.Role === 'supervisor' ? 'selected' : '' %>>Supervisor</option></select></div>
+        <div><label>Program</label><select name="OptionCode" required><% options.forEach(option => { %><option value="<%= option.OptionCode %>" <%= user.OptionCode === option.OptionCode ? 'selected' : '' %>><%= option.OptionName %></option><% }) %></select></div>
+        <div><label>New password (optional)</label><input name="Password" type="password" minlength="12" autocomplete="new-password"></div>
+      </div><div class="actions"><button type="submit">Save changes</button></div></form>
+      <div class="actions"><form action="/admin/users/<%= encodeURIComponent(user.UserEmail) %>/status" method="post"><input type="hidden" name="IsActive" value="<%= user.IsActive ? '0' : '1' %>"><button type="submit"><%= user.IsActive ? 'Deactivate account' : 'Activate account' %></button></form><form action="/admin/users/<%= encodeURIComponent(user.UserEmail) %>/delete" method="post" onsubmit="return confirm('Delete this staff account? Accounts linked to assignments or completed projects cannot be deleted.');"><button class="danger" type="submit">Delete account</button></form></div>
+      </details>
+    <% } else { %><p class="hint">Administrator account</p><% } %>
+    </article>
+  <% }) %>
+</main></body></html>

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Search Projects | RP/FYP Portal</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; font: 16px Arial, sans-serif; background: #f5f5fc; color: #25254f; }
+        header { background: #176b63; color: white; padding: 18px 5%; display: flex; justify-content: space-between; align-items: center; }
+        header a { color: white; margin-left: 18px; }
+        main { max-width: 1050px; margin: 32px auto; padding: 0 18px; }
+        .panel, .project { background: white; border-radius: 10px; padding: 22px; margin-bottom: 16px; }
+        .filters { display: grid; grid-template-columns: 1fr 230px; gap: 12px; }
+        input, select { width: 100%; padding: 13px; border: 1px solid #c9c9df; border-radius: 6px; font-size: 16px; }
+        .project h2 { margin: 0 0 8px; }
+        .project a { color: #176b63; }
+        .muted { color: #666; }
+        .availability { display: flex; gap: 20px; flex-wrap: wrap; }
+        .result-actions { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:18px 0; }
+        .result-actions button { padding:9px 13px; border:0; border-radius:5px; background:#176b63; color:white; cursor:pointer; }
+        .result-actions button:disabled { background:#aaa; cursor:default; }
+        .clear { color:#176b63; font-weight:bold; }
+        @media (max-width: 600px) { header { display: block; } header nav { margin-top: 12px; } .filters { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body><% if (student) { %><%- include('partials/sidebar') %><% } %>
+<header>
+    <strong>RP/FYP PORTAL</strong>
+    <nav><% if (student) { %><a href="/dashboard">Dashboard</a><a href="/projects">Search Projects</a><a href="/proposals">My Proposals</a><a href="/profile">My Profile</a><form action="/logout" method="post" style="display:inline"><button type="submit">Sign Out</button></form><% } else { %><a href="/signin">Sign In</a><a href="/signup">Sign Up</a><% } %>
+    </nav>
+</header>
+<main>
+    <h1>Completed Project Repository</h1>
+    <p>Search completed projects by title, code, problem, solution, abstract, or program.</p>
+    <section class="panel filters" aria-label="Project search filters">
+        <input id="search" type="search" value="<%= searchTerm %>" placeholder="Start typing to search projectsâ€¦" autocomplete="off">
+        <select id="option"><option value="">All programs</option>
+            <% options.forEach(code => { %><option value="<%= code %>" <%= selectedOption === code ? 'selected' : '' %>><%= code %></option><% }) %>
+        </select>
+        <a class="clear" href="/projects">Clear search</a>
+    </section>
+    <p id="status" class="muted" aria-live="polite">Loading projectsâ€¦</p>
+    <section id="results" aria-live="polite"></section>
+    <div class="result-actions"><button id="previous" type="button" disabled>Previous</button><span id="pageInfo"></span><button id="next" type="button" disabled>Next</button></div>
+</main>
+<script>
+    const searchBox = document.getElementById('search');
+    const optionBox = document.getElementById('option');
+    const results = document.getElementById('results');
+    const status = document.getElementById('status');
+    const previousButton = document.getElementById('previous');
+    const nextButton = document.getElementById('next');
+    const pageInfo = document.getElementById('pageInfo');
+    let timer;
+    let currentPage = 1;
+    let totalPages = 1;
+
+    function safeText(value) {
+        const element = document.createElement('span');
+        element.textContent = value || '';
+        return element.innerHTML;
+    }
+
+    async function searchProjects(page = 1) {
+        currentPage = page;
+        status.textContent = 'Searchingâ€¦';
+        const params = new URLSearchParams({ q: searchBox.value, option: optionBox.value, page: String(currentPage) });
+        try {
+            const response = await fetch(`/api/projects/search?${params}`);
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.error || 'Search failed.');
+            const projects = result.projects || [];
+            totalPages = Math.max(result.pages || 1, 1);
+            pageInfo.textContent = result.total ? `Page ${currentPage} of ${totalPages}` : '';
+            previousButton.disabled = currentPage <= 1;
+            nextButton.disabled = currentPage >= totalPages;
+            results.innerHTML = '';
+            if (!projects.length) {
+                status.textContent = 'No completed projects match your search yet.';
+                return;
+            }
+            status.textContent = `${result.total} project${result.total === 1 ? '' : 's'} found.`;
+            results.innerHTML = projects.map(project => `
+                <article class="project">
+                    <h2><a href="/projects/${encodeURIComponent(project.ProjectCode)}">${safeText(project.ProjectName)}</a></h2>
+                    <p class="muted">Code: ${safeText(project.ProjectCode)} Â· Program: ${safeText(project.OptionCode || 'Not specified')}</p>
+                    <p>${safeText(project.ProjectAbstract || 'No abstract provided.')}</p>
+                    <p><strong>Problem:</strong> ${safeText(project.ProjectProblems || 'Not provided')}</p>
+                    <p><strong>Solution:</strong> ${safeText(project.ProjectSolutions || 'Not provided')}</p>
+                    <div class="availability"><span>Dissertation: ${project.ProjectDissertation ? 'Available' : 'Not available'}</span><span>Source code: ${project.ProjectSourceCodes ? 'Available' : 'Not available'}</span></div>
+                </article>`).join('');
+        } catch (error) {
+            status.textContent = error.message;
+            results.innerHTML = '';
+        }
+    }
+
+    function scheduleSearch() { clearTimeout(timer); timer = setTimeout(() => searchProjects(1), 250); }
+    searchBox.addEventListener('input', scheduleSearch);
+    optionBox.addEventListener('change', () => searchProjects(1));
+    previousButton.addEventListener('click', () => searchProjects(currentPage - 1));
+    nextButton.addEventListener('click', () => searchProjects(currentPage + 1));
+    searchProjects();
+</script>
+</body>
+</html>

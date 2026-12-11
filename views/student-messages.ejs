@@ -1,0 +1,5 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Messages | RP/FYP Portal</title><style>
+body{margin:0;background:#f6f6fb;color:#252544;font:16px/1.6 Arial,sans-serif}header{background:white;border-bottom:1px solid #e5e5ef;padding:16px max(22px,calc((100% - 850px)/2))}a{color:#176b63;font-weight:bold;text-decoration:none}main{max-width:850px;margin:30px auto;padding:25px;background:white;border-radius:10px}.notice{padding:16px;background:#f1f0ff;border-radius:7px;color:#50506a}
+</style></head><body><%- include('partials/sidebar') %><header><a href="/dashboard">â† Student dashboard</a></header><main><h1>Messages</h1>
+<% if (!workflowReady) { %><p class="notice">Messaging setup is not available yet. Check that the project workflow database tables have been created.</p><% } else { %><p class="notice">Messaging becomes available after your approved proposal has a supervisor assignment.</p><% } %>
+<p><a href="/my-supervisor">View My Supervisor</a></p></main></body></html>

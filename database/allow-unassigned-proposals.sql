@@ -1,0 +1,2 @@
+-- Proposal program selection is nullable in create-project-proposals.sql.
+-- This file is retained for older checkouts; the main migration runner does not need it.

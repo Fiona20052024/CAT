@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><%= proposal.ProposalTitle %> | RP/FYP Portal</title>
+    <style>
+        body { margin: 0; font: 16px Arial, sans-serif; background: #f5f5fc; color: #25254f; }
+        header { background: #176b63; color: white; padding: 18px 5%; } header a { color: white; }
+        main { max-width: 850px; margin: 30px auto; padding: 25px; background: white; border-radius: 10px; }
+        section { margin: 25px 0; } .status { font-weight: bold; color: #176b63; } .feedback { background: #f4f3ff; padding: 15px; border-radius: 6px; }
+        a.button { display: inline-block; background: #176b63; color: white; padding: 10px 14px; border-radius: 5px; text-decoration: none; }
+    </style>
+</head>
+<body><%- include('partials/sidebar') %>
+<header><a href="/proposals">â† Back to My Proposals</a> &nbsp; <a href="/dashboard">Dashboard</a> &nbsp; <a href="/profile">My Profile</a></header>
+<main>
+    <h1><%= proposal.ProposalTitle %></h1>
+    <p class="status">Status: <%= proposal.ProposalStatus %></p>
+    <p>Program: <%= option ? `${option.OptionName} (${option.OptionCode})` : (proposal.OptionCode || 'Not assigned yet â€” a coordinator will route this proposal') %></p>
+    <% if (proposal.ProposalStatus !== 'Pending') { %><p>This proposal cannot be changed after coordinator review has started.</p><% } %>
+    <section><h2>Problems to be solved</h2><p><%= proposal.ProposalProblems %></p></section>
+    <section><h2>Proposed solutions</h2><p><%= proposal.ProposalSolutions %></p></section>
+    <section><h2>Project abstract</h2><p><%= proposal.ProposalAbstract %></p></section>
+    <% if (proposal.ProposalFeedback) { %><section class="feedback"><h2>Program feedback</h2><p><%= proposal.ProposalFeedback %></p></section><% } %>
+    <% if (proposal.ProposalStatus === 'Pending') { %><a class="button" href="/proposals/<%= proposal.ProposalID %>/edit">Edit Proposal</a><% } %>
+</main>
+</body>
+</html>
